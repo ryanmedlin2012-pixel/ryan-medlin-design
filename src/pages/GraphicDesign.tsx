@@ -38,8 +38,7 @@ import posterAllCitizensMust from '../assets/Poster_all_citizens_must.jpg';
 // The graphic design pages: Editorial, Posters, Ephemera and Campaigns. Each
 // is one gallery section — a short introduction beside a strip of work that runs from
 // the section's top out to the window edge, scrolled and navigated sideways. Pieces are mostly portrait but can be any
-// shape (aspect: width ÷ height). Placeholders for now: an item without a
-// src shows its label in a frame of its shape.
+// shape (aspect: width ÷ height).
 
 interface GalleryPage {
   id: string;
@@ -49,9 +48,6 @@ interface GalleryPage {
 }
 
 const PORTRAIT = 3 / 4;
-const SPREAD = 3 / 2;
-
-const placeholderCaption = 'Placeholder — description to come.';
 
 export const GALLERY_PAGES: Record<'editorial' | 'posters' | 'ephemera' | 'campaigns', GalleryPage> = {
   editorial: {
@@ -192,7 +188,7 @@ export const GALLERY_PAGES: Record<'editorial' | 'posters' | 'ephemera' | 'campa
     id: 'ephemera',
     title: 'Brand / Ephemera',
     intro:
-      'Invitations, tickets, cards and the small printed things in between. Scroll sideways through the work.',
+      'Brand identities, packaging, invitations and the small printed things in between. Scroll sideways through the work.',
     pieces: [
       {
         src: weddingFlatOutsideFramed,
@@ -272,30 +268,6 @@ export const GALLERY_PAGES: Record<'editorial' | 'posters' | 'ephemera' | 'campa
         alt: 'Alchimia packaging: a black lidded jewelry box with the white diamond logo, a white card with the logo in black lying in front of it.',
         aspect: 1.25,
         caption: 'Alchimia: the jewelry box and a card.',
-      },
-      {
-        label: 'Ticket',
-        alt: 'Placeholder: a ticket',
-        aspect: 2 / 1,
-        caption: placeholderCaption,
-      },
-      {
-        label: 'Postcard',
-        alt: 'Placeholder: a postcard',
-        aspect: SPREAD,
-        caption: placeholderCaption,
-      },
-      {
-        label: 'Bookmark',
-        alt: 'Placeholder: a bookmark',
-        aspect: 1 / 3,
-        caption: placeholderCaption,
-      },
-      {
-        label: 'Card',
-        alt: 'Placeholder: a greeting card',
-        aspect: PORTRAIT,
-        caption: placeholderCaption,
       },
     ],
   },
