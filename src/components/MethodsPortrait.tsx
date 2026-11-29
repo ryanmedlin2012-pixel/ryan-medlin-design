@@ -14,11 +14,13 @@ import type { Discipline, Skill } from './methodsData';
 // Both carry a table for screen readers, and a tooltip on hover.
 
 const ORDER: Discipline[] = ['product', 'editorial', 'print'];
-const MAX_YEARS = 26;
+const MAX_YEARS = 10;
+/** Years as shown: the data caps at 10, which reads as "10+". */
+const yearsText = (years: number) => (years >= MAX_YEARS ? `${MAX_YEARS}+` : String(years));
 
-/** A dot's radius: its area grows with years (so a 26-year dot isn't 13
+/** A dot's radius: its area grows with years (so a 10-year dot isn't five
     times the area of a 2-year one). */
-const radiusFor = (years: number) => 5 + 3.2 * Math.sqrt(years);
+const radiusFor = (years: number) => 5 + 5.1 * Math.sqrt(years);
 /** Its ink: lighter for less mastery, full for most (scores 7–10
     spread across the range). */
 const inkFor = (mastery: number) => 0.25 + 0.75 * Math.max(0, Math.min(1, (mastery - 6) / 4));
@@ -113,7 +115,7 @@ const SrTable = () => (
           <tr key={skill.name}>
             <th scope="row">{skill.name}</th>
             <td>{skill.mastery} of 10</td>
-            <td>{skill.years}</td>
+            <td>{yearsText(skill.years)}</td>
             <td>{whereText(skill)}</td>
           </tr>
         ))}
@@ -126,7 +128,7 @@ const Tooltip = ({ skill, x, y }: { skill: Skill; x: number; y: number }) => (
   <div className={styles.tooltip} style={{ left: `${x}%`, top: `${y}%` }} aria-hidden="true">
     <strong>{skill.name}</strong>
     <span>
-      Mastery {skill.mastery}/10 · {skill.years} {skill.years === 1 ? 'year' : 'years'}
+      Mastery {skill.mastery}/10 · {yearsText(skill.years)} {skill.years === 1 ? 'year' : 'years'}
     </span>
     <span className={styles.tooltipWhere}>{whereText(skill)}</span>
   </div>
@@ -179,7 +181,7 @@ export const VennPortrait = () => {
             <text x={70} y={720} className={styles.keyHead}>
               Years of use
             </text>
-            {[2, 10, 26].map((y, i) => {
+            {[2, 5, 10].map((y, i) => {
               const cx = 92 + i * 78;
               return (
                 <g key={y}>
@@ -192,7 +194,7 @@ export const VennPortrait = () => {
                     strokeWidth={2}
                   />
                   <text x={cx} y={806} textAnchor="middle">
-                    {y}
+                    {yearsText(y)}
                   </text>
                 </g>
               );
@@ -316,7 +318,7 @@ export const LedgerPortrait = () => {
                       style={{ width: `${(skill.years / MAX_YEARS) * 100}%` }}
                     />
                   </span>
-                  <span className={styles.value}>{skill.years}</span>
+                  <span className={styles.value}>{yearsText(skill.years)}</span>
                 </span>
                 <span className={styles.whereCell}>
                   {ORDER.map((d) => {

@@ -99,6 +99,7 @@ function App() {
           <Route path="/graphic-design/editorial" element={<GraphicDesignPage key="editorial" page={GALLERY_PAGES.editorial} />} />
           <Route path="/graphic-design/posters" element={<GraphicDesignPage key="posters" page={GALLERY_PAGES.posters} />} />
           <Route path="/graphic-design/ephemera" element={<GraphicDesignPage key="ephemera" page={GALLERY_PAGES.ephemera} />} />
+          <Route path="/graphic-design/campaigns" element={<GraphicDesignPage key="campaigns" page={GALLERY_PAGES.campaigns} />} />
           {/* Anything else, including a page left out of the live site: home. */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

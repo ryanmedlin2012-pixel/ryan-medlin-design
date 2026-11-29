@@ -9,6 +9,11 @@ import cioHomeTablet from '../assets/Editorial_cio_home_tablet.jpg';
 import cioHomeTabletFull from '../assets/Editorial_cio_home_tablet_full.jpg';
 import cioArticle from '../assets/Editorial_cio_article.jpg';
 import cioArticleFull from '../assets/Editorial_cio_article_full.jpg';
+import amrevSquare from '../assets/Social_amrev250_square.jpg';
+import amrevCarousel from '../assets/Social_amrev250_carousel.jpg';
+import amrevCarouselFull from '../assets/Social_amrev250_carousel_full.jpg';
+import amrevEventbrite from '../assets/Social_amrev250_eventbrite.jpg';
+import amrevFlyer from '../assets/Social_amrev250_flyer.jpg';
 import weddingFlatOutside from '../assets/Ephemera_wedding_flat_outside.jpg';
 import weddingFlatOutsideFramed from '../assets/Ephemera_wedding_flat_outside_framed.jpg';
 import weddingFlatInside from '../assets/Ephemera_wedding_flat_inside.jpg';
@@ -30,8 +35,8 @@ import posterLneDirectionPhoto from '../assets/Poster_lne_direction_photo.jpg';
 import posterLneDirectionMap from '../assets/Poster_lne_direction_map.jpg';
 import posterAllCitizensMust from '../assets/Poster_all_citizens_must.jpg';
 
-// The graphic design pages: Editorial, Posters and Ephemera. Each is one
-// gallery section — a short introduction beside a strip of work that runs from
+// The graphic design pages: Editorial, Posters, Ephemera and Campaigns. Each
+// is one gallery section — a short introduction beside a strip of work that runs from
 // the section's top out to the window edge, scrolled and navigated sideways. Pieces are mostly portrait but can be any
 // shape (aspect: width ÷ height). Placeholders for now: an item without a
 // src shows its label in a frame of its shape.
@@ -48,7 +53,7 @@ const SPREAD = 3 / 2;
 
 const placeholderCaption = 'Placeholder — description to come.';
 
-export const GALLERY_PAGES: Record<'editorial' | 'posters' | 'ephemera', GalleryPage> = {
+export const GALLERY_PAGES: Record<'editorial' | 'posters' | 'ephemera' | 'campaigns', GalleryPage> = {
   editorial: {
     id: 'editorial',
     title: 'Editorial',
@@ -294,25 +299,63 @@ export const GALLERY_PAGES: Record<'editorial' | 'posters' | 'ephemera', Gallery
       },
     ],
   },
+  campaigns: {
+    id: 'campaigns',
+    title: 'Campaigns',
+    intro:
+      'Campaigns across paid social, events and print: one idea carried through every format. The American Revolution at 250, for Sublation Media: a halftoned drum and a serif title in the Revolution’s red and blue, flexing from a single post to a carousel, an event banner and a printed flyer. Scroll sideways through the work.',
+    pieces: [
+      {
+        src: amrevSquare,
+        label: 'Social post',
+        alt: 'Square social post: the title, The American Revolution at 250, its meaning, legacy and future, in red and blue serif type beside a halftoned red drum, with the date and venue: Sunday, June 21, Ideal Glass Studios, 9 W 8th St.',
+        aspect: 1,
+        caption: 'Social post (Instagram and Facebook): the full day at a glance, three panels with times and speakers.',
+      },
+      {
+        src: amrevCarousel,
+        fullSrc: amrevCarouselFull,
+        label: 'Carousel',
+        alt: 'A five-frame portrait carousel shown side by side: the title and a halftoned drum that runs across the first two frames, then one frame for each panel question, set in white on blue bars with times and speakers.',
+        aspect: 5496 / 1350,
+        keepHeight: true,
+        caption: 'A five-frame carousel: the drum runs across the first two frames as you swipe, then one frame per panel.',
+      },
+      {
+        src: amrevEventbrite,
+        label: 'Event banner',
+        alt: 'Wide event banner: the title set in red and blue serif type on the left, the halftoned drum cropped at the right edge, with the date and venue beneath.',
+        aspect: 2,
+        caption: 'Eventbrite banner, the same system at a wide crop.',
+      },
+      {
+        src: amrevFlyer,
+        label: 'Flyer',
+        alt: 'Letter-size flyer: the halftoned drum fills the page behind the title, with a large 250, the date and venue, and the three panels with their speakers.',
+        aspect: 1300 / 1682,
+        caption: 'Printed flyer: the drum blown up to fill the page, the halftone dots becoming the texture.',
+      },
+    ],
+  },
 };
+
+const galleryPanel = (label: string, title: string, intro: string, stripId: string, pieces: StripImage[]) => ({
+  sectionLabel: label,
+  heading: title,
+  content: <p>{intro}</p>,
+  imageSlot: {
+    type: 'strip' as const,
+    id: stripId,
+    images: pieces,
+    wheelScrolls: true,
+    outlined: true,
+    lightbox: true,
+  },
+  layout: 'gallery' as const,
+});
 
 export const GraphicDesignPage = ({ page }: { page: GalleryPage }) => (
   <ProjectHorizontalLayout
-    panels={[
-      {
-        sectionLabel: 'Graphic design',
-        heading: page.title,
-        content: <p>{page.intro}</p>,
-        imageSlot: {
-          type: 'strip',
-          id: `gd-${page.id}`,
-          images: page.pieces,
-          wheelScrolls: true,
-          outlined: true,
-          lightbox: true,
-        },
-        layout: 'gallery',
-      },
-    ]}
+    panels={[galleryPanel('Graphic design', page.title, page.intro, `gd-${page.id}`, page.pieces)]}
   />
 );

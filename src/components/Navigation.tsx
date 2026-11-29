@@ -44,6 +44,7 @@ const graphicDesign = [
   { title: 'Editorial', path: '/graphic-design/editorial' },
   { title: 'Posters', path: '/graphic-design/posters' },
   { title: 'Ephemera', path: '/graphic-design/ephemera' },
+  { title: 'Campaigns', path: '/graphic-design/campaigns' },
 ];
 
 const SECTION_HASHES: Record<string, number> = {
