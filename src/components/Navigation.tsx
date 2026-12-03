@@ -22,6 +22,7 @@ const allProjects = [
     title: 'Scrolling Article — 10-Foot Experience',
     path: '/project/scrolling-article-10-foot-experience',
   },
+  { title: 'Designing My Home Page with AI', path: '/project/designing-with-ai' },
 ];
 
 const featuredRank = (path: string) => {
@@ -37,7 +38,13 @@ const PROJECTS_SHOWN = 5;
 // The rest are still being worked on: shown when running locally (the dev
 // server), left out of the live site, along with their pages (see App).
 export const SHOW_IN_PROGRESS = import.meta.env.DEV;
-export const IN_PROGRESS_PATHS = projects.slice(PROJECTS_SHOWN).map((project) => project.path);
+// Live at their own address but not yet listed in the menu (linked to
+// directly, e.g. from an application).
+const LIVE_UNLISTED_PATHS = ['/project/designing-with-ai'];
+export const IN_PROGRESS_PATHS = projects
+  .slice(PROJECTS_SHOWN)
+  .map((project) => project.path)
+  .filter((path) => !LIVE_UNLISTED_PATHS.includes(path));
 
 // Graphic design work, by kind.
 const graphicDesign = [

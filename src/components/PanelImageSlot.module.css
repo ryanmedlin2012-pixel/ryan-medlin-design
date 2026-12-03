@@ -223,6 +223,27 @@
   transform: scale(1.25);
 }
 
+/* A stack: images one above the other from the slot's top, each no taller
+   than its share of the slot (less the gaps), centred across it. */
+.stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  background: transparent;
+  border-radius: 0;
+}
+
+.stackImage {
+  display: block;
+  box-sizing: border-box;
+  max-width: 100%;
+  max-height: calc((100% - (var(--stack-count) - 1) * var(--stack-gap)) / var(--stack-count));
+  width: auto;
+  height: auto;
+  min-height: 0;
+}
+
 /* Narrow / short viewports: the slot height follows the image's own aspect
    ratio, so an image that scales down leaves no empty gutter beneath it. */
 @media (max-width: 767px), (orientation: landscape) and (max-height: 500px) {
@@ -267,5 +288,10 @@
 
   .placeholder {
     min-height: 400px;
+  }
+
+  .stackImage {
+    width: 100%;
+    max-height: none;
   }
 }

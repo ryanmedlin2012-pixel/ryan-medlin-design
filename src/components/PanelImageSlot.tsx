@@ -11,6 +11,12 @@ import type { StripImage } from './ImageStrip';
 export type ImageSlot =
   | { type: 'placeholder' }
   /**
+   * Several images, one above the other at the top of the slot with `gap`
+   * px between them, each scaled to fit its share of the slot's height and
+   * edged with an `outline` hairline if given.
+   */
+  | { type: 'stack'; images: Array<{ src: string; alt: string }>; gap?: number; outline?: string }
+  /**
    * `fit: 'contain'` scales the whole image down to fit rather than cropping it.
    * `background` replaces the slot's default gradient — set it to the image's own
    * backdrop colour so a contained image blends into the frame around it.
@@ -43,6 +49,9 @@ export type ImageSlot =
       stillSrc?: string;
       replayOnView?: boolean;
       edgeFade?: boolean | EdgeFade;
+      /** A contained image's hairline edge, in this colour, traced round the
+          image as it shows (as the outlined strips' screens). */
+      outline?: string;
     }
   | { type: 'carousel'; images: Array<{ src: string; alt: string }> }
   /**
@@ -104,6 +113,8 @@ interface SlideImageProps {
   replayOnView?: boolean;
   /** Fade the (contained) image's edges into this colour. */
   fade?: { color: string; blur: number; inset: number };
+  /** Or trace its edges with a hairline in this colour. */
+  outline?: string;
 }
 
 const SlideImage = ({
@@ -115,6 +126,7 @@ const SlideImage = ({
   stillSrc,
   replayOnView,
   fade,
+  outline,
 }: SlideImageProps) => {
   const replay = useReplayOnView(src, !!replayOnView);
   const imgRef = useRef<HTMLImageElement | null>(null);
@@ -131,7 +143,7 @@ const SlideImage = ({
   // slot): sized in CSS from the slot's size and the image's shape, read
   // once it has loaded — so it follows every resize with no measuring.
   const [ratio, setRatio] = useState<number | null>(null);
-  const fades = !!fade;
+  const fades = !!fade || !!outline;
   useLayoutEffect(() => {
     const img = imgRef.current;
     if (!fades || !img) return;
@@ -151,7 +163,7 @@ const SlideImage = ({
         {stillSrc && <source media="(prefers-reduced-motion: reduce)" srcSet={stillSrc} />}
         <img ref={ref} src={replay.src} alt={alt} className={className} style={style} />
       </picture>
-      {fade && ratio && (
+      {(fade || outline) && ratio && (
         // Over the image (a sibling: an inset shadow on the slot itself would
         // paint behind the image), its edges washed into the background.
         <div
@@ -162,7 +174,9 @@ const SlideImage = ({
           style={
             {
               '--ratio': ratio,
-              boxShadow: `inset 0 0 ${fade.blur}px ${fade.inset}px ${fade.color}`,
+              boxShadow: fade
+                ? `inset 0 0 ${fade.blur}px ${fade.inset}px ${fade.color}`
+                : `inset 0 0 0 1px ${outline}`,
             } as React.CSSProperties
           }
         />
@@ -213,6 +227,7 @@ export const PanelImageSlot = ({ slot }: Props) => {
     slot.type === 'image' && slot.fit === 'contain' && background && slot.edgeFade
       ? { color: background, ...EDGE_FADE, ...(slot.edgeFade === true ? {} : slot.edgeFade) }
       : undefined;
+  const outline = slot.type === 'image' && slot.fit === 'contain' ? slot.outline : undefined;
   const slideClass = maxSideCrop ? `${styles.slide} ${styles.slideLimitCrop}` : styles.slide;
   const backgroundStyle = background ? { background } : undefined;
   const imageClass =
@@ -272,6 +287,26 @@ export const PanelImageSlot = ({ slot }: Props) => {
     );
   }
 
+  if (slot.type === 'stack') {
+    const gap = slot.gap ?? 12;
+    return (
+      <div
+        className={`${styles.container} ${styles.stack}`}
+        style={{ gap, '--stack-count': slot.images.length, '--stack-gap': `${gap}px` } as React.CSSProperties}
+      >
+        {slot.images.map((img) => (
+          <img
+            key={img.src}
+            src={img.src}
+            alt={img.alt}
+            className={styles.stackImage}
+            style={slot.outline ? { border: `1px solid ${slot.outline}` } : undefined}
+          />
+        ))}
+      </div>
+    );
+  }
+
   if (slot.type === 'placeholder') {
     return (
       <div className={styles.container}>
@@ -292,7 +327,7 @@ export const PanelImageSlot = ({ slot }: Props) => {
           {images.map((img, i) => (
             <div
               key={i}
-              className={`${slideClass} ${edgeFade ? styles.slideFade : ''}`}
+              className={`${slideClass} ${edgeFade || outline ? styles.slideFade : ''}`}
               style={backgroundStyle}
             >
               <SlideImage
@@ -304,6 +339,7 @@ export const PanelImageSlot = ({ slot }: Props) => {
                 stillSrc={stillSrc}
                 replayOnView={replayOnView}
                 fade={edgeFade}
+                outline={outline}
               />
             </div>
           ))}
