@@ -26,12 +26,13 @@
   margin: auto 0;
 }
 
-/* The overline. */
+/* The overline, in Regular, in the site's green (the nav name's). */
 .roles {
+  font-weight: 400;
   margin-bottom: 0.8em;
   font-size: clamp(14px, 1.25vw, 18px);
   letter-spacing: -0.01em;
-  color: #8a8a8a;
+  color: #39a503;
 }
 .role + .role {
   margin-left: 0.55em;
@@ -58,6 +59,13 @@
 /* The H1's second sentence: ExtraLight, as well as grey. */
 .lede .grey {
   font-weight: 200;
+}
+
+/* The foot row's first lines, and the link, in the site's green (the
+   lines under them stay grey). */
+.foot p,
+.foot .link {
+  color: #39a503;
 }
 
 /* The foot row: four equal columns across the hero, each item hanging off
