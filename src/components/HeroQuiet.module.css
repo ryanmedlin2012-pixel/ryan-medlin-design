@@ -1,0 +1,96 @@
+/* The home hero (HeroQuiet). Fills its panel: the whole viewport below the
+   nav. Its edges are the nav's: "Ryan Medlin" sits 2rem − 6px from the
+   left, "Contact" ends 2rem from the right. The bottom padding keeps the
+   foot row clear of the section dots and the colophon button. */
+.hero {
+  position: relative;
+  overflow: hidden;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(24px, 5vh, 56px) 2rem 88px calc(2rem - 6px);
+  background: #fff;
+  color: #111;
+  font-family: 'Inter Tight', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+  font-size: 14px;
+}
+
+/* Above the background. */
+.main,
+.foot {
+  position: relative;
+  z-index: 1;
+}
+
+.main {
+  margin: auto 0;
+}
+
+/* The overline. */
+.roles {
+  margin-bottom: 0.8em;
+  font-size: clamp(14px, 1.25vw, 18px);
+  letter-spacing: -0.01em;
+  color: #8a8a8a;
+}
+.role + .role {
+  margin-left: 0.55em;
+}
+
+.lede {
+  max-width: 21em;
+  margin: 0;
+  font-family: inherit;
+  font-size: clamp(26px, 3.4vw, 52px);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: #111;
+  /* Focus moves here when the section is reached (it isn't interactive). */
+  outline: none;
+}
+
+.grey,
+.foot p span {
+  color: #8a8a8a;
+}
+
+/* The H1's second sentence: ExtraLight, as well as grey. */
+.lede .grey {
+  font-weight: 200;
+}
+
+/* The foot row: four equal columns across the hero, each item hanging off
+   its column's left edge, so the items sit at the same x positions whatever
+   the first one says. First lines on one baseline. */
+.foot {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  align-items: baseline;
+  line-height: 1.4;
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  justify-self: start;
+}
+
+/* Phones: no room for four across. Two rows of two, the link last. */
+@media (max-width: 700px) {
+  .hero {
+    padding-bottom: 56px;
+  }
+  .foot {
+    grid-template-columns: 1fr 1fr;
+  }
+  .break {
+    display: none;
+  }
+}

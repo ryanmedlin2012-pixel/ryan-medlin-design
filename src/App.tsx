@@ -1,5 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom'
-import { useEffect } from 'react'
+import { useEffect, lazy, Suspense } from 'react'
 import './App.css'
 import { LayoutProvider } from './context/LayoutContext'
 import { useLayout } from './context/LayoutContext'
@@ -7,7 +7,7 @@ import { Navigation, SHOW_IN_PROGRESS, IN_PROGRESS_PATHS } from './components/Na
 import { ScrollToTop } from './components/ScrollToTop'
 import { Colophon } from './components/Colophon'
 import { HorizontalLayout } from './components/HorizontalLayout'
-import { Hero } from './components/Hero'
+import { HeroQuiet } from './components/HeroQuiet'
 import { FeaturedProjects, FeaturedVisualDesign } from './components/FeaturedProjects'
 import { Skills } from './components/Skills'
 import { About } from './components/About'
@@ -26,6 +26,15 @@ import { ProjectTen } from './pages/ProjectTen'
 import { ProjectEleven } from './pages/ProjectEleven'
 import { ProjectTwelve } from './pages/ProjectTwelve'
 import { GraphicDesignPage, GALLERY_PAGES } from './pages/GraphicDesign'
+
+// Local only: sandboxes of hero explorations (/sandbox/hero) and of ambient
+// backgrounds for it (/sandbox/ambient), left out of the live build.
+const HeroSandbox = import.meta.env.DEV
+  ? lazy(() => import('./sandbox/HeroSandbox').then((m) => ({ default: m.HeroSandbox })))
+  : null
+const AmbientSandbox = import.meta.env.DEV
+  ? lazy(() => import('./sandbox/AmbientSandbox').then((m) => ({ default: m.AmbientSandbox })))
+  : null
 
 function HomePage() {
   const location = useLocation();
@@ -57,7 +66,7 @@ function HomePage() {
   return (
     <HorizontalLayout
       sections={[
-        <Hero />,
+        <HeroQuiet />,
         <FeaturedProjects />,
         <FeaturedVisualDesign />,
         <About />,
@@ -100,6 +109,12 @@ function App() {
           <Route path="/graphic-design/posters" element={<GraphicDesignPage key="posters" page={GALLERY_PAGES.posters} />} />
           <Route path="/graphic-design/ephemera" element={<GraphicDesignPage key="ephemera" page={GALLERY_PAGES.ephemera} />} />
           <Route path="/graphic-design/campaigns" element={<GraphicDesignPage key="campaigns" page={GALLERY_PAGES.campaigns} />} />
+          {HeroSandbox && (
+            <Route path="/sandbox/hero" element={<Suspense fallback={null}><HeroSandbox /></Suspense>} />
+          )}
+          {AmbientSandbox && (
+            <Route path="/sandbox/ambient" element={<Suspense fallback={null}><AmbientSandbox /></Suspense>} />
+          )}
           {/* Anything else, including a page left out of the live site: home. */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
