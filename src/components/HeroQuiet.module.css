@@ -32,10 +32,9 @@
   margin-bottom: 0.8em;
   font-size: clamp(14px, 1.25vw, 18px);
   letter-spacing: -0.01em;
+  /* A space plus this: about the 0.55em gap the words had before. */
+  word-spacing: 0.3em;
   color: #39a503;
-}
-.role + .role {
-  margin-left: 0.55em;
 }
 
 .lede {

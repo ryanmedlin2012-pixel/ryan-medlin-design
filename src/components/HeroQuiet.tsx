@@ -4,7 +4,7 @@ import { useLayout } from '../context/LayoutContext';
 import { BACKDROPS, LEADS } from './HeroAmbient';
 
 // The home page's first section: small type and a lot of air. An overline
-// of the disciplines, then "Hi, I'm Ryan and I'm a Multidisciplinary
+// of the disciplines, then "Hi, I’m Ryan and I’m a multidisciplinary
 // designer." with the line about craft below it in grey. At the foot, one
 // row of four equal columns from the nav name's left edge to the right edge,
 // each item at a fixed x, first lines on one baseline: an opening beat,
@@ -13,7 +13,7 @@ import { BACKDROPS, LEADS } from './HeroAmbient';
 // Behind it, one of five faint ambient backgrounds (HeroAmbient), and the
 // row's opening beat one of eight — both picked at random on each load.
 
-const ROLES = ['UX', 'UI', 'Product', 'Graphic', 'Content'];
+const ROLES = ['UX', 'UI', 'Product', 'Graphic', 'Content', 'Agentic'];
 
 // Chosen once per page load (not per mount, so a layout change — the window
 // resized to phone width, say — doesn't reshuffle them).
@@ -47,10 +47,11 @@ export const QuietHeroLayout = ({ backdrop, lead, work }: QuietHeroProps) => {
       {backdrop}
       <div className={styles.main}>
         <p className={styles.roles}>
-          {ROLES.map((w) => <span key={w} className={styles.role}>{w}</span>)}
+          {/* Real spaces between the words (so they're read as words), widened in CSS. */}
+          {ROLES.join(' ')}
         </p>
         <h1 className={styles.lede} data-section-heading="true" tabIndex={-1}>
-          Hi, I’m Ryan and I’m a Multidisciplinary designer.{' '}
+          Hi, I’m Ryan and I’m a multidisciplinary designer.{' '}
           {/* The second sentence starts its own line — except on phones,
               where the first one wraps anyway and the break would strand a
               short line; there the sentences simply run on. */}
