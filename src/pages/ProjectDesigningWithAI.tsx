@@ -197,7 +197,7 @@ export const ProjectDesigningWithAI = () => (
         content: (
           <>
             <p>
-              I started by looking at contemporary designer portfolios, then asked for six
+              I started by doing some competitive analysis, then asked for six
               different visual takes on the same message, built as working pages in a local
               sandbox the live site never sees. Each kept the words and the idea of roles crossed
               out until the right one lands. Only the look changed. Step through them, or scroll
