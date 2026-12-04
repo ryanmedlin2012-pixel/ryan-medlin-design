@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import styles from './Colophon.module.css';
 import { CONTACT_LINKS } from './contactLinks';
 
@@ -88,7 +88,12 @@ export const Colophon = () => {
         </ul>
         <div className={styles.smallPrint}>
           <p>© {year} Ryan Medlin</p>
-          <p>Designed and built with AI tools</p>
+          {/* How the site was made: the case study on designing it. */}
+          <p>
+            <Link className={styles.smallLink} to="/project/designing-with-ai">
+              Designed and built with AI tools <span aria-hidden="true">→</span>
+            </Link>
+          </p>
         </div>
       </section>
     </div>
