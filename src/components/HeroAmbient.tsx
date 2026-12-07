@@ -313,7 +313,6 @@ export const LEADS: { label: React.ReactNode; value: React.ReactNode; note: stri
   { label: 'You are here', value: <>The front page 📍</>, note: 'A map’s marker: the row reads like directions, from you to Portland to the work.' },
   { label: 'Your time', value: <YourTime />, note: 'The reader’s own time, beside Portland’s. Live, from their browser; “Same as mine 👋” for anyone on Pacific time.' },
   { label: 'Forecast', value: <>Probably drizzle ☔</>, note: 'Portland humour, sitting just before “Portland, Oregon”.' },
-  { label: 'Best viewed', value: <>With coffee ☕</>, note: 'A wink at the old “Best viewed in Netscape” badges.' },
   { label: 'Set in', value: 'Inter Tight, 400', note: 'A colophon in miniature: the line names the typeface it’s set in. For the type-minded.' },
   { label: 'Ask me about', value: 'Kerning (at your own risk)', note: 'A typography teacher’s warning label.' },
   { label: 'Designing for', value: <>Humans, mostly 🙂</>, note: 'Human-centred, said lightly; the “mostly” nods to the AI work.' },
