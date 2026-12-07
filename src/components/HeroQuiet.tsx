@@ -11,7 +11,7 @@ import { BACKDROPS, LEADS } from './HeroAmbient';
 // Portland and its live time, what Ryan's doing now, and the link to the work.
 //
 // Behind it, one of five faint ambient backgrounds (HeroAmbient), and the
-// row's opening beat one of seven — both picked at random on each load.
+// row's opening beat one of ten — both picked at random on each load.
 
 const ROLES = ['UX', 'UI', 'Product', 'Graphic', 'Content', 'Agentic'];
 

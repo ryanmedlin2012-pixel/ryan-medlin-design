@@ -316,7 +316,7 @@ export const ProjectDesigningWithAI = () => (
               by two.
             </p>
             <p>
-              <span>A little personality.</span> The foot row opens with one of seven short lines,
+              <span>A little personality.</span> The foot row opens with one of ten short lines,
               from the reader’s own time beside Portland’s to “Forecast: Probably drizzle ☔”.
               Reload the home page to meet another.
             </p>

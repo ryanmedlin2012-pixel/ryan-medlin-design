@@ -317,6 +317,9 @@ export const LEADS: { label: React.ReactNode; value: React.ReactNode; note: stri
   { label: 'Ask me about', value: 'Kerning (at your own risk)', note: 'A typography teacher’s warning label.' },
   { label: 'Designing for', value: <>Humans, mostly 🙂</>, note: 'Human-centred, said lightly; the “mostly” nods to the AI work.' },
   { label: 'Fun fact', value: <>I have a patent 📜</>, note: 'The Microsoft patent, as an aside that rewards the scan.' },
+  { label: 'Recently admired', value: <>The Invite’s title design 🎬</>, note: 'A film’s titles, cleverly underdesigned to heighten its under-pressure mood.' },
+  { label: 'Still learning from', value: 'Saul Bass', note: 'The title designer behind Vertigo, whose poster inspired the wedding invitation.' },
+  { label: 'Available for', value: 'Projects, part-time or fractional', note: 'What Ryan’s looking for, said plainly.' },
 ];
 
 export const Grain = () => <div className={styles.grain} aria-hidden="true" />;
