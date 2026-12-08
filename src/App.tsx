@@ -26,6 +26,7 @@ import { ProjectTen } from './pages/ProjectTen'
 import { ProjectEleven } from './pages/ProjectEleven'
 import { ProjectTwelve } from './pages/ProjectTwelve'
 import { ProjectDesigningWithAI } from './pages/ProjectDesigningWithAI'
+import { ProjectCentrify } from './pages/ProjectCentrify'
 import { GraphicDesignPage, GALLERY_PAGES } from './pages/GraphicDesign'
 
 // Local only: sandboxes of hero explorations (/sandbox/hero) and of ambient
@@ -94,6 +95,7 @@ const projectRoutes = ([
   ['/project/floating-sva-front-door', <ProjectTen />],
   ['/project/xds-design-system', <ProjectEleven />],
   ['/project/designing-with-ai', <ProjectDesigningWithAI />],
+  ['/project/centrify-identity', <ProjectCentrify />],
 ] as const).filter(([path]) => SHOW_IN_PROGRESS || !IN_PROGRESS_PATHS.includes(path))
 
 function App() {

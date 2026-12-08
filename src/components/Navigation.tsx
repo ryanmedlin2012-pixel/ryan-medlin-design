@@ -23,6 +23,7 @@ const allProjects = [
     path: '/project/scrolling-article-10-foot-experience',
   },
   { title: 'Designing My Home Page with AI', path: '/project/designing-with-ai' },
+  { title: 'Identity and Access for Enterprise IT', path: '/project/centrify-identity' },
 ];
 
 const featuredRank = (path: string) => {
@@ -40,7 +41,7 @@ const PROJECTS_SHOWN = 5;
 export const SHOW_IN_PROGRESS = import.meta.env.DEV;
 // Live at their own address but not yet listed in the menu (linked to
 // directly, e.g. from an application).
-const LIVE_UNLISTED_PATHS = ['/project/designing-with-ai'];
+const LIVE_UNLISTED_PATHS = ['/project/designing-with-ai', '/project/centrify-identity'];
 export const IN_PROGRESS_PATHS = projects
   .slice(PROJECTS_SHOWN)
   .map((project) => project.path)

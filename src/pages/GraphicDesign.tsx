@@ -10,8 +10,11 @@ import cioHomeTabletFull from '../assets/Editorial_cio_home_tablet_full.jpg';
 import cioArticle from '../assets/Editorial_cio_article.jpg';
 import cioArticleFull from '../assets/Editorial_cio_article_full.jpg';
 import amrevSquare from '../assets/Social_amrev250_square.jpg';
-import amrevCarousel from '../assets/Social_amrev250_carousel.jpg';
-import amrevCarouselFull from '../assets/Social_amrev250_carousel_full.jpg';
+import amrevFrame1 from '../assets/Social_amrev250_frame_1.jpg';
+import amrevFrame2 from '../assets/Social_amrev250_frame_2.jpg';
+import amrevFrame3 from '../assets/Social_amrev250_frame_3.jpg';
+import amrevFrame4 from '../assets/Social_amrev250_frame_4.jpg';
+import amrevFrame5 from '../assets/Social_amrev250_frame_5.jpg';
 import amrevEventbrite from '../assets/Social_amrev250_eventbrite.jpg';
 import amrevFlyer from '../assets/Social_amrev250_flyer.jpg';
 import weddingFlatOutside from '../assets/Ephemera_wedding_flat_outside.jpg';
@@ -285,12 +288,17 @@ export const GALLERY_PAGES: Record<'editorial' | 'posters' | 'ephemera' | 'campa
         caption: 'Social post (Instagram and Facebook): the full day at a glance, three panels with times and speakers.',
       },
       {
-        src: amrevCarousel,
-        fullSrc: amrevCarouselFull,
+        src: amrevFrame1,
         label: 'Carousel',
-        alt: 'A five-frame portrait carousel shown side by side: the title and a halftoned drum that runs across the first two frames, then one frame for each panel question, set in white on blue bars with times and speakers.',
-        aspect: 5496 / 1350,
-        keepHeight: true,
+        alt: 'A five-frame portrait carousel: the title and a halftoned drum that runs across the first two frames, then one frame for each panel question.',
+        aspect: 1080 / 1350,
+        frames: [
+          { src: amrevFrame1, alt: 'Frame 1: the title, The American Revolution at 250, its meaning, legacy and future, beside the halftoned red drum, which runs on into the next frame.' },
+          { src: amrevFrame2, overlap: 3, alt: 'Frame 2: the rest of the drum, behind the first panel, 10am to 12pm: Is the American Revolution liberal? And if so, how? with its speakers.' },
+          { src: amrevFrame3, alt: 'Frame 3: the second panel, 12:30 to 2:30pm: Is America a Republic? with its speakers.' },
+          { src: amrevFrame4, alt: 'Frame 4: the third panel, 3 to 5pm: What is the meaning of 1776? And its Constitution today? with its speakers.' },
+          { src: amrevFrame5, alt: 'Frame 5: the halftoned drum on its own, with the date and venue: Sunday, June 21, Ideal Glass Studios, 9 W 8th St.' },
+        ],
         caption: 'A five-frame carousel: the drum runs across the first two frames as you swipe, then one frame per panel.',
       },
       {

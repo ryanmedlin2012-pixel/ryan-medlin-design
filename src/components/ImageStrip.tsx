@@ -1,5 +1,17 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import styles from './ImageStrip.module.css';
+import { FrameCarousel } from './FrameCarousel';
+import type { Frame } from './FrameCarousel';
+
+// The open hand the pointer turns into over draggable screens.
+const HandIcon = () => (
+  <svg className={styles.dragHintHand} viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2" />
+    <path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2" />
+    <path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8" />
+    <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" />
+  </svg>
+);
 import { ImageLightbox } from './ImageLightbox';
 import { readRestored, saveRestorable } from '../hooks/restore';
 
@@ -25,6 +37,10 @@ export interface StripImage {
       'feature', four images — a large one on the left, a wide one top right,
       and two side by side beneath it. */
   stackLayout?: 'column' | 'feature';
+  /** A swipeable carousel of frames, as on Instagram, shown one at a time
+      in place of `src` (which stays the first frame), with a key above it
+      saying how to move through them. */
+  frames?: Frame[];
   /** Always the strip's full height, however narrow the window: a wide
       piece isn't scaled down to fit the strip's width (it runs past the
       window edge instead, and scrolls in). */
@@ -441,6 +457,7 @@ export const ImageStrip = ({
         data-own-arrow-keys
         data-outlined={outlined || undefined}
         data-flow-arrows={flowArrows || undefined}
+        data-has-carousel={images.some((image) => image.frames) || undefined}
         data-uniform-width={uniformWidth || undefined}
         role="region"
         aria-label={
@@ -455,6 +472,7 @@ export const ImageStrip = ({
             key={i}
             className={styles.item}
             data-keep-height={image.keepHeight || undefined}
+            data-carousel={image.frames ? true : undefined}
             style={
               {
                 '--aspect': image.aspect ?? DEFAULT_ASPECT,
@@ -465,7 +483,29 @@ export const ImageStrip = ({
               if (e.currentTarget.hasAttribute('data-cropped')) scrollToIndex(id, i);
             }}
           >
-            {image.stack ? (
+            {image.frames ? (
+              <>
+                {/* The key: how to move through the frames. */}
+                <p className={styles.swipeKey}>
+                  <HandIcon />
+                  <span className={styles.dragHintMouse}>Drag, or use the arrows, to see all {image.frames.length} frames</span>
+                  <span className={styles.dragHintTouch}>Swipe to see all {image.frames.length} frames</span>
+                </p>
+                <div className={styles.frameWrap}>
+                  <div className={styles.frame}>
+                    <FrameCarousel
+                      frames={image.frames}
+                      label={image.label}
+                      onOpen={
+                        lightbox
+                          ? (f) => setOpenImage({ ...image, src: image.frames![f].src, fullSrc: undefined, alt: image.frames![f].alt })
+                          : undefined
+                      }
+                    />
+                  </div>
+                </div>
+              </>
+            ) : image.stack ? (
               <div
                 className={`${styles.frame} ${styles.frameStack} ${
                   image.stackLayout === 'feature' ? styles.frameFeature : ''
@@ -754,13 +794,7 @@ export const ImageStripNav = ({
     <div className={styles.nav} data-strip-nav>
       {dragHint && (
         <div className={styles.dragHint}>
-          {/* The open hand the pointer turns into over the screens. */}
-          <svg className={styles.dragHintHand} viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2" />
-            <path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2" />
-            <path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8" />
-            <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" />
-          </svg>
+          <HandIcon />
           <span className={styles.dragHintMouse}>
             Press and hold, then drag the screens left or right to see the rest
           </span>

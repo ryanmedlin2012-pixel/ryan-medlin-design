@@ -570,3 +570,45 @@
     --item-w: calc(60vh * var(--aspect, 16 / 9));
   }
 }
+
+/* A carousel's key: a line just above it saying how to move through its
+   frames (the drag hint's look), 6px clear of it. The carousel's top lines up
+   with its neighbours'; the key sits in room the strip makes above them all:
+   a top padding (inside the scroller, so the key scrolls with its carousel)
+   that, on wide screens, the strip reaches up into rather than pushing the
+   screens down. */
+.strip[data-has-carousel] {
+  --key-room: 24px;
+  padding-top: var(--key-room);
+}
+
+.item[data-carousel] {
+  position: relative;
+}
+
+.swipeKey {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 6px);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  font-size: 0.75rem;
+  font-style: italic;
+  line-height: 18px;
+  color: #6a6a6a;
+  white-space: nowrap;
+}
+
+@media (min-width: 768px) {
+  :global([data-layout='mediaBelow']) .strip[data-has-carousel] {
+    margin-top: calc(-1 * var(--key-room));
+    height: calc(100% + var(--key-room));
+  }
+}
+
+/* No hover magnifier, and no dimming, over a carousel: it's for swiping. */
+.item[data-carousel] .frame {
+  background: transparent;
+}
