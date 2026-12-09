@@ -612,3 +612,15 @@
 .item[data-carousel] .frame {
   background: transparent;
 }
+
+/* Coded content in a frame (a typeset card, say): a white ground and the
+   outlined strips' hairline; its size, for the content to scale by (cqw). */
+.frameContent {
+  container-type: size;
+  background: #fff;
+}
+
+.strip[data-outlined] .frameContent {
+  box-sizing: border-box;
+  border: 1px solid #d4d4d4;
+}

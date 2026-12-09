@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import styles from './ImageStrip.module.css';
 import { FrameCarousel } from './FrameCarousel';
@@ -41,6 +42,9 @@ export interface StripImage {
       in place of `src` (which stays the first frame), with a key above it
       saying how to move through them. */
   frames?: Frame[];
+  /** Coded content in place of an image (`src`), in a frame of `aspect`:
+      e.g. a typeset card. It scales with the frame (see .frameContent). */
+  content?: ReactNode;
   /** Always the strip's full height, however narrow the window: a wide
       piece isn't scaled down to fit the strip's width (it runs past the
       window edge instead, and scrolls in). */
@@ -483,7 +487,13 @@ export const ImageStrip = ({
               if (e.currentTarget.hasAttribute('data-cropped')) scrollToIndex(id, i);
             }}
           >
-            {image.frames ? (
+            {image.content ? (
+              <div className={styles.frameWrap}>
+                <div className={`${styles.frame} ${styles.frameContent}`} role="img" aria-label={image.alt}>
+                  {image.content}
+                </div>
+              </div>
+            ) : image.frames ? (
               <>
                 {/* The key: how to move through the frames. */}
                 <p className={styles.swipeKey}>

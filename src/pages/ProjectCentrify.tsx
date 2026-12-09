@@ -1,4 +1,5 @@
 import { ProjectHorizontalLayout } from '../components/ProjectHorizontalLayout';
+import layoutStyles from '../components/ProjectHorizontalLayout.module.css';
 import { ImageStripNav } from '../components/ImageStrip';
 import type { StripImage } from '../components/ImageStrip';
 // From Ryan's Photoshop exports, 2015–16: browser chrome cropped off, and
@@ -26,11 +27,10 @@ import nav3 from '../assets/Centrify_nav3.jpg';
 import nav4 from '../assets/Centrify_nav4.jpg';
 import navVersions from '../assets/Centrify_navver.jpg';
 import navSpec from '../assets/Centrify_navspec.jpg';
-import polBasic from '../assets/Centrify_pol_basic.jpg';
-import polGeneral from '../assets/Centrify_pol_general.jpg';
-import polSync from '../assets/Centrify_pol_sync.jpg';
-import polSchedule from '../assets/Centrify_pol_sched.jpg';
-import polLayouts from '../assets/Centrify_pol_acc1.jpg';
+import polBasic from '../assets/Centrify_pol3_basic.jpg';
+import polGeneral from '../assets/Centrify_pol3_general.jpg';
+import polSync from '../assets/Centrify_pol3_sync.jpg';
+import polSchedule from '../assets/Centrify_pol3_sched.jpg';
 import err from '../assets/Centrify_err.jpg';
 import errSpec from '../assets/Centrify_errspec.jpg';
 import browserExt from '../assets/Centrify_bext.jpg';
@@ -227,37 +227,30 @@ const policy: StripImage[] = [
   {
     src: polBasic,
     label: 'Basic',
-    aspect: 759 / 411,
-    alt: 'Exchange settings, Basic tab: profile name, server and security options',
-    caption: 'Exchange settings for mobile devices, split into four tabs. Basic.',
+    aspect: 1480 / 760,
+    alt: 'Exchange settings, Basic tab: profile name and Exchange server, each label above its field, side by side, then security options',
+    caption: 'Basic. Rebuilt in code in 2026 from my original comps, with a quieter header: the rule screened back and the dropdown beside its label.',
   },
   {
     src: polGeneral,
     label: 'General',
-    aspect: 759 / 474,
-    alt: 'Exchange settings, General tab: authentication domain, user name and notification options',
+    aspect: 1480 / 886,
+    alt: 'Exchange settings, General tab: authentication domain and user name side by side, account options and notification settings',
     caption: 'General.',
   },
   {
     src: polSync,
     label: 'Sync options',
-    aspect: 759 / 401,
-    alt: 'Exchange settings, Sync Options tab',
+    aspect: 1480 / 654,
+    alt: 'Exchange settings, Sync Options tab: email retrieval size and the periods to sync email and calendar side by side, and sync checkboxes',
     caption: 'Sync options.',
   },
   {
     src: polSchedule,
     label: 'Sync schedule',
-    aspect: 759 / 420,
-    alt: 'Exchange settings, Sync Schedule tab: peak days, times and schedules',
+    aspect: 1480 / 810,
+    alt: 'Exchange settings, Sync Schedule tab: peak days, start and end times, and the peak, off-peak and roaming schedules',
     caption: 'Sync schedule: dependent options grouped where they belong.',
-  },
-  {
-    src: polLayouts,
-    label: 'Alternatives',
-    aspect: 1600 / 568,
-    alt: 'The whole Exchange policy laid out four ways as accordions, comparing label and field arrangements',
-    caption: 'The alternative: the whole policy as accordions, in four arrangements.',
   },
 ];
 
@@ -424,11 +417,21 @@ export const ProjectCentrify = () => (
         heading: 'Taming long, technical forms',
         content: (
           <>
-            <p>
-              Device policies were long and technical. For Exchange email on managed devices, I
-              compared accordions in several arrangements of labels and fields with a version split
-              into four tabs, each short enough to take in at once.
-            </p>
+            {/* One block, so it takes the layout's single text slot. */}
+            <div className={layoutStyles.stack}>
+              <p>
+                Device policies were long and technical. I split the Exchange email settings into
+                four tabs, each short enough to take in at once.
+              </p>
+              <p>
+                <span>Note:</span> I came to interface design from editorial and content design,
+                and it shows in these comps’ disciplined, Swiss-influenced type. Revisiting them in
+                2026 with usability heuristics in mind, I kept labels with their fields, so each
+                pair reads as one unit, and moved the dropdown beside its label, so the two read
+                as a single statement. These are two of several changes I’d make now; together they
+                show how my eye has moved from the page to the person using it.
+              </p>
+            </div>
             <ImageStripNav id="centrify-policy" images={policy} matchScreens dragHint />
           </>
         ),

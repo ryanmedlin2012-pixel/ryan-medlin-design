@@ -1,0 +1,79 @@
+/* The card on a 740-unit artboard: --u is one unit at the frame's width. On a
+   12-unit baseline grid from the top; the site's type: Ancizar Serif heading,
+   Inter Tight text, the site's green for the overline and numerals. */
+.card {
+  --u: calc(100cqw / 740);
+  height: 100%;
+  /* The composition centred in the frame: equal space above and below. */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 calc(48 * var(--u)) calc(6 * var(--u));
+  font-family: 'Inter Tight', -apple-system, sans-serif;
+  color: #111;
+  text-align: left;
+}
+
+.over {
+  margin: 0;
+  font-size: calc(11 * var(--u));
+  line-height: calc(12 * var(--u));
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #39a503;
+}
+
+.heading {
+  margin: calc(12 * var(--u)) 0 0;
+  font-family: 'Ancizar Serif', serif;
+  font-size: calc(30 * var(--u));
+  line-height: calc(36 * var(--u));
+  color: #362828;
+}
+
+.deck {
+  margin: 0;
+  font-family: 'Ancizar Serif', serif;
+  font-style: italic;
+  font-size: calc(16 * var(--u));
+  line-height: calc(24 * var(--u));
+  color: #6a6a6a;
+}
+
+.points {
+  list-style: none;
+  margin: calc(24 * var(--u)) 0 0;
+  padding: 0;
+  border-top: 1px solid rgba(35, 27, 27, 0.12);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: calc(40 * var(--u));
+}
+
+.points li {
+  display: grid;
+  grid-template-columns: calc(24 * var(--u)) 1fr;
+  padding: calc(11 * var(--u)) 0 calc(12 * var(--u));
+  border-bottom: 1px solid rgba(35, 27, 27, 0.07);
+}
+
+.points b {
+  font-weight: 500;
+  font-size: calc(12 * var(--u));
+  line-height: calc(16 * var(--u));
+  color: #39a503;
+  font-variant-numeric: tabular-nums;
+}
+
+.points span {
+  font-size: calc(13 * var(--u));
+  line-height: calc(16 * var(--u));
+  font-weight: 300;
+  color: #3c3c3c;
+}
+
+.points em {
+  font-style: normal;
+  font-weight: 500;
+  color: #111;
+}

@@ -528,3 +528,14 @@
     margin-bottom: 0.5rem;
   }
 }
+
+/* Several paragraphs held together as one block (a section whose layout
+   takes a single paragraph). */
+.stack > * + * {
+  margin-top: 1rem;
+}
+
+/* No single word stranded on a paragraph's last line. */
+.stack p {
+  text-wrap: pretty;
+}
