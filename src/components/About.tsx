@@ -89,7 +89,7 @@ const useHeadlineSizedPortrait = () => {
 
 // My face in a circle beside the headline (which ends in the way to get in
 // touch), then three columns: who I am and what I did most recently, how I
-// work, and how to work with me.
+// work, and me off the clock.
 export const About: React.FC = () => {
   const { goToSection } = useLayout();
   const { sectionRef, contentRef, top } = useGridCentring();
@@ -152,25 +152,18 @@ export const About: React.FC = () => {
               let the content speak.
             </p>
           </div>
+          {/* "Working together" (how to hire me) is saved in
+              design-src/saved-copy/about-working-together.md for later. */}
           <div className={styles.card}>
-            <h3 className={styles.cardTitle}>Working together</h3>
-            <p className={styles.listIntro}>
-              I work with a few teams and studios at a time, on contract or a fixed scope:
+            <h3 className={styles.cardTitle}>Off the clock</h3>
+            <p>
+              I grew up a military kid, living in one country after another. Always being the new
+              kid taught me to watch and listen before deciding how things should work.
             </p>
-            <ul className={styles.list}>
-              <li>
-                <span>Senior product and visual design</span> for agencies and product teams
-              </li>
-              <li>
-                <span>Fractional design lead</span>, a day or two a week
-              </li>
-              <li>
-                <span>Design and build</span>: sites and design systems, hand‑coded
-              </li>
-              <li>
-                <span>AI agent experience</span>: how an agent asks, answers and hands off
-              </li>
-            </ul>
+            <p>
+              Now I’m happily settled in Portland: recently married, studying gardening, and out
+              on my bike when the weather allows (and sometimes when it doesn’t).
+            </p>
           </div>
         </div>
       </div>
