@@ -4,7 +4,7 @@ import styles from './Navigation.module.css';
 import { useLayout } from '../context/LayoutContext';
 import { FEATURED_PROJECT_PATHS } from './FeaturedProjects';
 
-// Every project. The menu lists the home page's featured five first, in the
+// Every project. The menu lists the home page’s featured five first, in the
 // carousel's order, then the rest in the order here.
 const allProjects = [
   { title: 'SVA Improved Escalation to Assisted Support', path: '/project/support-escalation' },
@@ -26,22 +26,26 @@ const allProjects = [
   { title: 'Identity and Access for Enterprise IT', path: '/project/centrify-identity' },
 ];
 
-const featuredRank = (path: string) => {
-  const i = FEATURED_PROJECT_PATHS.indexOf(path);
+// Listed in the menu after the featured five, though not on the home page.
+const ALSO_LISTED_PATHS = ['/project/centrify-identity'];
+const MENU_PATHS = [...FEATURED_PROJECT_PATHS, ...ALSO_LISTED_PATHS];
+
+const menuRank = (path: string) => {
+  const i = MENU_PATHS.indexOf(path);
   return i === -1 ? Infinity : i;
 };
-// (A stable sort: projects not featured keep their order above.)
-const projects = [...allProjects].sort((a, b) => featuredRank(a.path) - featuredRank(b.path));
+// (A stable sort: projects not listed keep their order above.)
+const projects = [...allProjects].sort((a, b) => menuRank(a.path) - menuRank(b.path));
 
-// The flyout lists the first few; "More projects" shows the rest.
-const PROJECTS_SHOWN = 5;
+// The flyout lists these; "More projects" shows the rest.
+const PROJECTS_SHOWN = MENU_PATHS.length;
 
 // The rest are still being worked on: shown when running locally (the dev
 // server), left out of the live site, along with their pages (see App).
 export const SHOW_IN_PROGRESS = import.meta.env.DEV;
 // Live at their own address but not yet listed in the menu (linked to
 // directly, e.g. from an application).
-const LIVE_UNLISTED_PATHS = ['/project/designing-with-ai', '/project/centrify-identity'];
+const LIVE_UNLISTED_PATHS = ['/project/designing-with-ai'];
 export const IN_PROGRESS_PATHS = projects
   .slice(PROJECTS_SHOWN)
   .map((project) => project.path)
