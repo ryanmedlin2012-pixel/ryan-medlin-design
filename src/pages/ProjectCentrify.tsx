@@ -216,7 +216,7 @@ const navigation: StripImage[] = [
   {
     src: navSpec,
     label: 'Spec',
-    aspect: 1600 / 1068,
+    aspect: 873 / 620,
     alt: 'The navigation’s redline spec, with sizes, colors and spacing annotated',
     caption: 'The redline spec for the front-end developers.',
   },
