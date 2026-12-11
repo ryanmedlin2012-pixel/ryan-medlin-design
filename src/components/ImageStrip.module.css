@@ -37,6 +37,11 @@
   );
 }
 
+/* Every screen fits in view at once: no fade on the last one. */
+.strip[data-fits] {
+  mask-image: none;
+}
+
 /* With a mouse the strip can be pressed and dragged (see ImageStrip). */
 @media (hover: hover) and (pointer: fine) {
   .strip {

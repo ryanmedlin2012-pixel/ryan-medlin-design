@@ -286,6 +286,8 @@ export const ProjectOne = () => (
           alt: 'The end of the chat: the proof of purchase marked uploaded and legible, then the agent confirming the gift card is active and valid, giving its code with a Redeem code now link, and asking whether this resolved the issue',
           fit: 'contain',
           background: '#eae8e6',
+          // Pinned to the top edge: the chat runs on from above.
+          position: 'center top',
         },
       },
     ]}

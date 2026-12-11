@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react
 import type { ReactNode } from 'react';
 import styles from './ProjectHorizontalLayout.module.css';
 import { PanelImageSlot } from './PanelImageSlot';
+import { stepStrip } from './ImageStrip';
 import type { ImageSlot } from './PanelImageSlot';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { readRestored, saveRestorable } from '../hooks/restore';
@@ -692,11 +693,28 @@ export const ProjectHorizontalLayout = ({ panels }: Props) => {
     };
   }, [useSnapMode, panels.length]);
 
+  // A panel's numbered strip (screens below the text, with their step nav):
+  // the wheel and arrow keys move through it first, wherever the pointer is,
+  // and once it's on its last screen (or first, going back) the same action
+  // moves to the next panel — as the home page's project carousel does.
+  const panelsRef = useRef(panels);
+  panelsRef.current = panels;
+  const stripOf = (index: number) => {
+    const panel = panelsRef.current[index];
+    return panel?.layout === 'mediaBelow' && panel.imageSlot.type === 'strip'
+      ? panel.imageSlot.id
+      : null;
+  };
+
   // JS mode: wheel handler
   // Respects scrollable ancestors — if the hovered element can still scroll
   // in the gesture direction, lets it scroll rather than advancing the panel.
   useEffect(() => {
     if (!useJSMode) return;
+    // A wheel sends a burst of events per notch (a trackpad, many more per
+    // swipe). Once a burst has stepped the strip, the rest of it is absorbed,
+    // so one swipe can't run off the strip's end into the next panel.
+    let stripQuietUntil = 0;
     const handleWheel = (e: WheelEvent) => {
       if (e.ctrlKey) return; // pinch-zoom — let browser handle
       const horizontal = Math.abs(e.deltaX) > Math.abs(e.deltaY);
@@ -732,6 +750,18 @@ export const ProjectHorizontalLayout = ({ panels }: Props) => {
 
       e.preventDefault();
       if (isAnimatingRef.current) return;
+      const strip = stripOf(currentPanelRef.current);
+      if (strip) {
+        const now = performance.now();
+        if (now < stripQuietUntil) {
+          stripQuietUntil = now + 180;
+          return;
+        }
+        if (stepStrip(strip, direction)) {
+          stripQuietUntil = now + 180;
+          return;
+        }
+      }
       goToPanel(currentPanelRef.current + direction);
     };
     window.addEventListener('wheel', handleWheel, { passive: false });
@@ -762,6 +792,8 @@ export const ProjectHorizontalLayout = ({ panels }: Props) => {
       if (direction === null) return;
       e.preventDefault();
       if (isAnimatingRef.current) return;
+      const strip = stripOf(currentPanelRef.current);
+      if (strip && stepStrip(strip, direction)) return;
       goToPanel(currentPanelRef.current + direction);
     };
     window.addEventListener('keydown', handleKeyDown);

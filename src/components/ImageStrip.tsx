@@ -45,6 +45,10 @@ export interface StripImage {
   /** Coded content in place of an image (`src`), in a frame of `aspect`:
       e.g. a typeset card. It scales with the frame (see .frameContent). */
   content?: ReactNode;
+  /** The coded content can be used (e.g. a working form), so it isn't
+      announced as a single image, and pressing on its controls doesn't
+      drag the strip. */
+  interactive?: boolean;
   /** Always the strip's full height, however narrow the window: a wide
       piece isn't scaled down to fit the strip's width (it runs past the
       window edge instead, and scrolls in). */
@@ -158,6 +162,18 @@ const step = (id: string, direction: 1 | -1) => {
   scrollToIndex(id, Math.max(0, Math.min(current + direction, count - 1)));
 };
 
+/** For the page around a strip: one screen on (or back) if there is one,
+    returning whether it moved. At the first or last screen it doesn't, and
+    the page can move on instead — as the home page's carousel does. */
+export const stepStrip = (id: string, direction: number): boolean => {
+  const strip = getStrip(id);
+  const count = strip.scroller?.children.length ?? 0;
+  const next = strip.active + Math.sign(direction);
+  if (!strip.scroller || next < 0 || next > count - 1) return false;
+  scrollToIndex(id, next);
+  return true;
+};
+
 // ─── Right column: the scrolling strip ────────────────────────────────────────
 
 export const ImageStrip = ({
@@ -171,8 +187,9 @@ export const ImageStrip = ({
 }: {
   id: string;
   images: StripImage[];
-  /** Let an ordinary (vertical) mouse wheel scroll the strip sideways — for
-      a strip with no step nav, where it's the main way through. */
+  /** Let an ordinary (vertical) mouse wheel over the strip scroll it
+      sideways — for a gallery's strip, where it's the main way through. (A
+      case study's strip is stepped by its panel instead; see stepStrip.) */
   wheelScrolls?: boolean;
   /** A fine grey edge round each image — for printed pieces, whose own
       edges (often white or pale) would otherwise melt into the page. */
@@ -268,6 +285,8 @@ export const ImageStrip = ({
 
     const handleDown = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      // A working control inside a frame keeps its own clicks.
+      if ((e.target as Element).closest('select, button, input, label')) return;
       if (scroller.scrollWidth <= scroller.clientWidth + 1) return;
       const running = glides.get(scroller);
       if (running) {
@@ -420,10 +439,18 @@ export const ImageStrip = ({
       cropFrame = 0;
       const { left, right } = scroller.getBoundingClientRect();
       const middle = (left + right) / 2;
+      const list = items();
       items().forEach((item) => {
         const rect = item.getBoundingClientRect();
         item.toggleAttribute('data-cropped', rect.right > right + 1 && rect.left > middle);
       });
+      // Does every screen fit in view at once? Then none is cut off, and the
+      // fade on the right edge (for a screen peeking in) is left off. (The
+      // space after the last one, there so it can scroll to the start,
+      // doesn't count.)
+      const last = list[list.length - 1];
+      const fits = !!last && last.offsetLeft + last.offsetWidth <= scroller.clientWidth + 1;
+      scroller.toggleAttribute('data-fits', fits);
     };
     const queueMarkCropped = () => {
       if (!cropFrame) cropFrame = requestAnimationFrame(markCropped);
@@ -489,7 +516,11 @@ export const ImageStrip = ({
           >
             {image.content ? (
               <div className={styles.frameWrap}>
-                <div className={`${styles.frame} ${styles.frameContent}`} role="img" aria-label={image.alt}>
+                <div
+                  className={`${styles.frame} ${styles.frameContent}`}
+                  role={image.interactive ? 'group' : 'img'}
+                  aria-label={image.alt}
+                >
                   {image.content}
                 </div>
               </div>
@@ -722,20 +753,28 @@ export const ImageStripNav = ({
       // Room after the last step when the row overflows, so even the last
       // one can scroll to the row's left edge (over the first screen). The
       // row's own end is measured without it, then the room is sized so the
-      // furthest scroll lands exactly on the last step.
+      // furthest scroll lands exactly on the last step. Steps matched to the
+      // screens always get it, as the strip always has room after its last
+      // screen: when every screen fits and the strip still scrolls the last
+      // one to the start, its step goes with it.
       steps.style.setProperty('--nav-tail', '0px');
       const last = steps.lastElementChild as HTMLElement | null;
       const overflows = steps.scrollWidth > steps.clientWidth + 1;
       setOverflowing(overflows);
-      if (!overflows || !last) return;
-      const tail = last.offsetLeft - (steps.scrollWidth - steps.clientWidth);
-      steps.style.setProperty('--nav-tail', `${Math.max(0, tail)}px`);
+      if ((!overflows && !matchScreens) || !last) return;
+      // Sized in two passes: a guess, then corrected by what it actually
+      // allows (a row that didn't overflow measures no further than its box,
+      // so a single sum comes out short).
+      let tail = Math.max(0, last.offsetLeft - (steps.scrollWidth - steps.clientWidth));
+      steps.style.setProperty('--nav-tail', `${tail}px`);
+      tail = Math.max(0, tail + last.offsetLeft - (steps.scrollWidth - steps.clientWidth));
+      steps.style.setProperty('--nav-tail', `${tail}px`);
     };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(steps);
     return () => observer.disconnect();
-  }, [screenWidths, screenGap]);
+  }, [screenWidths, screenGap, matchScreens]);
 
   useEffect(() => {
     const steps = stepsRef.current;
