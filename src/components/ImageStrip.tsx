@@ -728,14 +728,26 @@ export const ImageStripNav = ({
 
       let lead: 'strip' | 'steps' | null = null;
       let timer: ReturnType<typeof setTimeout> | undefined;
+      // Where a move of the steps began: the strip settles on the nearest
+      // screen, or — after a deliberate move that hasn't passed halfway — one
+      // on in the direction moved, as the strip does when it's dragged.
+      let from: { left: number; index: number } | null = null;
+      const NUDGE = 40;
       const settle = () => {
         clearTimeout(timer);
         timer = setTimeout(() => {
           if (lead === 'steps') {
-            scroller.style.scrollSnapType = '';
-            scrollToIndex(id, nearestIndex(scroller, scroller.scrollLeft));
+            // Decided before snapping returns (the glide restores it when it
+            // lands): turned back on first, it would pull the strip straight
+            // to the nearest screen, and a short move would never count.
+            const count = scroller.children.length;
+            let index = nearestIndex(scroller, scroller.scrollLeft);
+            const moved = from ? scroller.scrollLeft - from.left : 0;
+            if (from && index === from.index && Math.abs(moved) > NUDGE) index += moved > 0 ? 1 : -1;
+            scrollToIndex(id, Math.max(0, Math.min(index, count - 1)));
           }
           lead = null;
+          from = null;
         }, 140);
       };
       const fromStrip = () => {
@@ -746,6 +758,9 @@ export const ImageStripNav = ({
       };
       const fromSteps = () => {
         if (lead === 'strip') return;
+        if (lead !== 'steps') {
+          from = { left: scroller.scrollLeft, index: nearestIndex(scroller, scroller.scrollLeft) };
+        }
         lead = 'steps';
         scroller.style.scrollSnapType = 'none';
         scroller.scrollLeft = steps.scrollLeft;
