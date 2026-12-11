@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import styles from './FrameCarousel.module.css';
+import { HOLD_MS } from './ImageStrip';
 
 // A swipeable carousel of frames, as on Instagram: one frame at a time,
 // dragged or swiped sideways (following the finger, then settling on the
@@ -53,6 +54,9 @@ export const FrameCarousel = ({ frames, label, onOpen }: Props) => {
     let start: { x: number; y: number; t: number; id: number } | null = null;
     let moved = false;
     let claimed = false;
+    // With a mouse, a press held still becomes a drag (the hand closes), as on
+    // the strip: letting go then doesn't open the frame.
+    let holdTimer: ReturnType<typeof setTimeout> | undefined;
 
     const down = (e: PointerEvent) => {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
@@ -61,6 +65,17 @@ export const FrameCarousel = ({ frames, label, onOpen }: Props) => {
       start = { x: e.clientX, y: e.clientY, t: e.timeStamp, id: e.pointerId };
       moved = false;
       claimed = false;
+      clearTimeout(holdTimer);
+      if (e.pointerType === 'mouse') {
+        const pointerId = e.pointerId;
+        holdTimer = setTimeout(() => {
+          if (!start || claimed) return;
+          claimed = true;
+          moved = true;
+          try { el.setPointerCapture(pointerId); } catch { /* not a live pointer */ }
+          setDragging(true);
+        }, HOLD_MS);
+      }
     };
     const move = (e: PointerEvent) => {
       if (!start || e.pointerId !== start.id) return;
@@ -73,6 +88,7 @@ export const FrameCarousel = ({ frames, label, onOpen }: Props) => {
           start = null;
           return;
         }
+        clearTimeout(holdTimer);
         claimed = true;
         moved = true;
         try { el.setPointerCapture(e.pointerId); } catch { /* not a live pointer */ }
@@ -86,6 +102,7 @@ export const FrameCarousel = ({ frames, label, onOpen }: Props) => {
     };
     const up = (e: PointerEvent) => {
       if (!start || e.pointerId !== start.id) return;
+      clearTimeout(holdTimer);
       e.stopPropagation();
       try { if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId); } catch { /* ignore */ }
       if (claimed) {
@@ -118,6 +135,7 @@ export const FrameCarousel = ({ frames, label, onOpen }: Props) => {
       el.removeEventListener('pointerup', up);
       el.removeEventListener('pointercancel', up);
       el.removeEventListener('click', click, true);
+      clearTimeout(holdTimer);
     };
   }, [last]);
 

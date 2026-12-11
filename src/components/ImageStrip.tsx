@@ -57,6 +57,10 @@ export interface StripImage {
 
 const DEFAULT_ASPECT = 16 / 9;
 
+// How long a mouse press is held before it becomes a drag (the hand closes)
+// rather than a click: a held press never opens or picks anything.
+export const HOLD_MS = 250;
+
 // ─── Shared state ─────────────────────────────────────────────────────────────
 // The strip lives in a panel's image column and its nav lives in the text
 // column, so they meet through a small store keyed by the strip's id.
@@ -272,8 +276,9 @@ export const ImageStrip = ({
   // Press and drag with a mouse to move the strip (touch already swipes).
   // It follows the pointer while pressed; on release it glides to the nearest
   // screen — or, after a deliberate drag that hasn't passed halfway, one on in
-  // the direction dragged. A drag only starts past a few pixels, so plain
-  // clicks still work, and the click that ends a drag is swallowed.
+  // the direction dragged. A drag starts past a few pixels, or once the press
+  // is held (the hand closes, ready to drag), so a quick click still opens an
+  // image, and the click that ends a drag or a hold is swallowed.
   const [dragging, setDragging] = useState(false);
   useEffect(() => {
     const scroller = scrollerRef.current;
@@ -282,11 +287,16 @@ export const ImageStrip = ({
     const NUDGE = 40;
     let start: { x: number; left: number; index: number; pointerId: number } | null = null;
     let didDrag = false;
+    let held = false;
+    let holdTimer: ReturnType<typeof setTimeout> | undefined;
+    let swallowClick = false;
 
     const handleDown = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse' || e.button !== 0) return;
-      // A working control inside a frame keeps its own clicks.
-      if ((e.target as Element).closest('select, button, input, label')) return;
+      // A working control inside a coded frame keeps its own clicks. (The
+      // images are buttons too, that open larger: those still drag.)
+      const target = e.target as Element;
+      if (target.closest(`select, input, textarea, label, .${styles.frameContent} button`)) return;
       if (scroller.scrollWidth <= scroller.clientWidth + 1) return;
       const running = glides.get(scroller);
       if (running) {
@@ -300,14 +310,26 @@ export const ImageStrip = ({
         pointerId: e.pointerId,
       };
       didDrag = false;
+      held = false;
+      swallowClick = false;
+      clearTimeout(holdTimer);
+      const pointerId = e.pointerId;
+      holdTimer = setTimeout(() => {
+        if (!start || didDrag) return;
+        held = true;
+        scroller.setPointerCapture(pointerId);
+        scroller.style.scrollSnapType = 'none';
+        setDragging(true);
+      }, HOLD_MS);
     };
     const handleMove = (e: PointerEvent) => {
       if (!start || e.pointerId !== start.pointerId) return;
       const dx = e.clientX - start.x;
       if (!didDrag) {
-        if (Math.abs(dx) < THRESHOLD) return;
+        if (!held && Math.abs(dx) < THRESHOLD) return;
         didDrag = true;
-        scroller.setPointerCapture(e.pointerId);
+        clearTimeout(holdTimer);
+        if (!scroller.hasPointerCapture(e.pointerId)) scroller.setPointerCapture(e.pointerId);
         scroller.style.scrollSnapType = 'none';
         setDragging(true);
       }
@@ -315,7 +337,14 @@ export const ImageStrip = ({
     };
     const handleUp = (e: PointerEvent) => {
       if (!start || e.pointerId !== start.pointerId) return;
+      clearTimeout(holdTimer);
       if (scroller.hasPointerCapture(e.pointerId)) scroller.releasePointerCapture(e.pointerId);
+      swallowClick = didDrag || held;
+      if (!didDrag && held) {
+        // Held but not moved: let go where it was.
+        scroller.style.scrollSnapType = '';
+        setDragging(false);
+      }
       if (didDrag) {
         const dx = e.clientX - start.x;
         const count = scroller.children.length;
@@ -325,10 +354,12 @@ export const ImageStrip = ({
         setDragging(false);
       }
       start = null;
+      didDrag = false;
+      held = false;
     };
     const handleClick = (e: MouseEvent) => {
-      if (!didDrag) return;
-      didDrag = false;
+      if (!swallowClick) return;
+      swallowClick = false;
       e.preventDefault();
       e.stopPropagation();
     };
@@ -344,6 +375,7 @@ export const ImageStrip = ({
       scroller.removeEventListener('pointerup', handleUp);
       scroller.removeEventListener('pointercancel', handleUp);
       scroller.removeEventListener('click', handleClick, true);
+      clearTimeout(holdTimer);
     };
   }, [id]);
 
@@ -761,27 +793,43 @@ export const ImageStripNav = ({
       const last = steps.lastElementChild as HTMLElement | null;
       const overflows = steps.scrollWidth > steps.clientWidth + 1;
       setOverflowing(overflows);
-      if ((!overflows && !matchScreens) || !last) return;
-      // Sized in two passes: a guess, then corrected by what it actually
-      // allows (a row that didn't overflow measures no further than its box,
-      // so a single sum comes out short).
-      let tail = Math.max(0, last.offsetLeft - (steps.scrollWidth - steps.clientWidth));
-      steps.style.setProperty('--nav-tail', `${tail}px`);
-      tail = Math.max(0, tail + last.offsetLeft - (steps.scrollWidth - steps.clientWidth));
-      steps.style.setProperty('--nav-tail', `${tail}px`);
+      if ((overflows || matchScreens) && last) {
+        // Sized in two passes: a guess, then corrected by what it actually
+        // allows (a row that didn't overflow measures no further than its
+        // box, so a single sum comes out short).
+        let tail = Math.max(0, last.offsetLeft - (steps.scrollWidth - steps.clientWidth));
+        steps.style.setProperty('--nav-tail', `${tail}px`);
+        tail = Math.max(0, tail + last.offsetLeft - (steps.scrollWidth - steps.clientWidth));
+        steps.style.setProperty('--nav-tail', `${tail}px`);
+      }
+      // Steps matched to the screens line up with the strip again now that
+      // they're sized: a strip restored to a later screen (on a reload, or
+      // as the layout rebuilds) got there before the steps could follow, and
+      // they'd otherwise stop short.
+      if (matchScreens) {
+        const scroller = document.getElementById(`strip-${id}`);
+        if (scroller && Math.abs(steps.scrollLeft - scroller.scrollLeft) > 1) {
+          steps.scrollLeft = scroller.scrollLeft;
+        }
+      }
     };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(steps);
     return () => observer.disconnect();
-  }, [screenWidths, screenGap, matchScreens]);
+  }, [screenWidths, screenGap, matchScreens, id]);
 
   useEffect(() => {
     const steps = stepsRef.current;
     if (!steps) return;
+    // As on the strip: a drag starts past a few pixels or once the press is
+    // held, so a quick click picks a step and a hold never does.
     const DRAG_THRESHOLD = 5;
     let start: { x: number; scrollLeft: number; pointerId: number } | null = null;
     let didDrag = false;
+    let held = false;
+    let holdTimer: ReturnType<typeof setTimeout> | undefined;
+    let swallowClick = false;
 
     const handleDown = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse' || e.button !== 0) return;
@@ -792,27 +840,42 @@ export const ImageStripNav = ({
         pointerId: e.pointerId,
       };
       didDrag = false;
+      held = false;
+      swallowClick = false;
+      clearTimeout(holdTimer);
+      const pointerId = e.pointerId;
+      holdTimer = setTimeout(() => {
+        if (!start || didDrag) return;
+        held = true;
+        steps.setPointerCapture(pointerId);
+        setDragging(true);
+      }, HOLD_MS);
     };
     const handleMove = (e: PointerEvent) => {
       if (!start || e.pointerId !== start.pointerId) return;
       const dx = e.clientX - start.x;
       if (!didDrag) {
-        if (Math.abs(dx) < DRAG_THRESHOLD) return;
+        if (!held && Math.abs(dx) < DRAG_THRESHOLD) return;
         didDrag = true;
-        steps.setPointerCapture(e.pointerId);
+        clearTimeout(holdTimer);
+        if (!steps.hasPointerCapture(e.pointerId)) steps.setPointerCapture(e.pointerId);
         setDragging(true);
       }
       steps.scrollLeft = start.scrollLeft - dx;
     };
     const handleUp = (e: PointerEvent) => {
       if (!start || e.pointerId !== start.pointerId) return;
+      clearTimeout(holdTimer);
       if (steps.hasPointerCapture(e.pointerId)) steps.releasePointerCapture(e.pointerId);
+      swallowClick = didDrag || held;
       start = null;
+      didDrag = false;
+      held = false;
       setDragging(false);
     };
     const handleClick = (e: MouseEvent) => {
-      if (!didDrag) return;
-      didDrag = false;
+      if (!swallowClick) return;
+      swallowClick = false;
       e.preventDefault();
       e.stopPropagation();
     };
@@ -828,6 +891,7 @@ export const ImageStripNav = ({
       steps.removeEventListener('pointerup', handleUp);
       steps.removeEventListener('pointercancel', handleUp);
       steps.removeEventListener('click', handleClick, true);
+      clearTimeout(holdTimer);
     };
   }, []);
 
