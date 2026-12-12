@@ -53,7 +53,7 @@ export const IN_PROGRESS_PATHS = projects
 
 // Graphic design work, by kind.
 const graphicDesign = [
-  { title: 'Editorial', path: '/graphic-design/editorial' },
+  { title: 'Editorial/landing pages', path: '/graphic-design/editorial' },
   { title: 'Posters', path: '/graphic-design/posters' },
   { title: 'Ephemera', path: '/graphic-design/ephemera' },
   { title: 'Campaigns', path: '/graphic-design/campaigns' },

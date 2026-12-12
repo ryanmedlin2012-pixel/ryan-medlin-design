@@ -61,39 +61,12 @@ const PORTRAIT = 3 / 4;
 export const GALLERY_PAGES: Record<'editorial' | 'posters' | 'ephemera' | 'campaigns', GalleryPage> = {
   editorial: {
     id: 'editorial',
-    title: 'Editorial',
+    // A break allowed after the slash (a zero-width space): as one word it's
+    // wider than the text column.
+    title: 'Editorial/\u200Blanding pages',
     intro:
-      'Design for publishers, in print and online: books, and the sites and campaign pages of editorial brands like CIO.com and PCWorld. Scroll sideways through the work.',
+      'Design for publishers, in print and online: the sites and campaign pages of editorial brands like CIO.com and PCWorld, and books. Scroll sideways through the work.',
     pieces: [
-      {
-        src: shootingEdgeCover,
-        label: "America's Shooting Edge",
-        alt: "Cover for America's Shooting Edge: A Portrait of the 1990s Constitutional Militias, by Nita Renfrew, laid flat: camouflage trousers on the back, a camouflage jacket on the front, on white.",
-        aspect: 3900 / 2700,
-        keepHeight: true,
-        caption: "Cover for America's Shooting Edge, by Nita Renfrew: back, spine and front.",
-      },
-      {
-        // The printed book, front and back, stacked to the right of the flat cover.
-        label: "America's Shooting Edge, the book",
-        alt: "America's Shooting Edge as a printed paperback, front and back.",
-        aspect: 0.39,
-        caption: 'As a paperback, front and back.',
-        stack: [
-          {
-            src: shootingEdgeBookFront,
-            label: "America's Shooting Edge, front",
-            alt: "America's Shooting Edge as a paperback, standing: the front cover and spine.",
-            caption: "America's Shooting Edge as a paperback: the front.",
-          },
-          {
-            src: shootingEdgeBookBack,
-            label: "America's Shooting Edge, back",
-            alt: "America's Shooting Edge as a paperback, standing: the back cover, with its quotes, and the page edges.",
-            caption: "America's Shooting Edge as a paperback: the back.",
-          },
-        ],
-      },
       // The web pages are far taller than the strip: it shows each one's
       // top, and the lightbox the whole page, to scroll down.
       {
@@ -135,6 +108,36 @@ export const GALLERY_PAGES: Record<'editorial' | 'posters' | 'ephemera' | 'campa
         alt: 'It’s time for a cloud of your own, presented by WD, on PCWorld: the My Cloud drive, storage articles, a social feed and a blue sweepstakes entry form.',
         aspect: PORTRAIT,
         caption: 'A cobrand on the same template: PCWorld’s landing page for WD, with a sweepstakes.',
+      },
+      // Then the book: the cover laid flat, and the printed paperback.
+      {
+        src: shootingEdgeCover,
+        label: "America's Shooting Edge",
+        alt: "Cover for America's Shooting Edge: A Portrait of the 1990s Constitutional Militias, by Nita Renfrew, laid flat: camouflage trousers on the back, a camouflage jacket on the front, on white.",
+        aspect: 3900 / 2700,
+        keepHeight: true,
+        caption: "Cover for America's Shooting Edge, by Nita Renfrew: back, spine and front.",
+      },
+      {
+        // The printed book, front and back, stacked to the right of the flat cover.
+        label: "America's Shooting Edge, the book",
+        alt: "America's Shooting Edge as a printed paperback, front and back.",
+        aspect: 0.39,
+        caption: 'As a paperback, front and back.',
+        stack: [
+          {
+            src: shootingEdgeBookFront,
+            label: "America's Shooting Edge, front",
+            alt: "America's Shooting Edge as a paperback, standing: the front cover and spine.",
+            caption: "America's Shooting Edge as a paperback: the front.",
+          },
+          {
+            src: shootingEdgeBookBack,
+            label: "America's Shooting Edge, back",
+            alt: "America's Shooting Edge as a paperback, standing: the back cover, with its quotes, and the page edges.",
+            caption: "America's Shooting Edge as a paperback: the back.",
+          },
+        ],
       },
     ],
   },
