@@ -24,7 +24,6 @@ const allProjects = [
   },
   { title: 'Designing My Home Page with AI', path: '/project/designing-with-ai' },
   { title: 'Identity and Access for Enterprise IT', path: '/project/centrify-identity' },
-  { title: 'Co-branded Landing Pages', path: '/project/cobranded-landing-pages' },
 ];
 
 // Listed in the menu after the featured five, though not on the home page.

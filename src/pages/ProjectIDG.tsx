@@ -1,5 +1,5 @@
 // Set aside for now (not routed): the broader IDG case study, kept to come
-// back to. Co-branded Landing Pages (ProjectCobranded) replaced it.
+// back to. Its co-branded landing pages are now in the Editorial gallery.
 import { ProjectHorizontalLayout } from '../components/ProjectHorizontalLayout';
 import { ImageStripNav } from '../components/ImageStrip';
 import type { StripImage } from '../components/ImageStrip';

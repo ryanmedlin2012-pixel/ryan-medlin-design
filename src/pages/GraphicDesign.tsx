@@ -9,6 +9,12 @@ import cioHomeTablet from '../assets/Editorial_cio_home_tablet.jpg';
 import cioHomeTabletFull from '../assets/Editorial_cio_home_tablet_full.jpg';
 import cioArticle from '../assets/Editorial_cio_article.jpg';
 import cioArticleFull from '../assets/Editorial_cio_article_full.jpg';
+// Co-branded landing pages Ryan designed for PCWorld's sponsors (2013): the
+// top of each page here, the whole page in the lightbox.
+import cobrandQualcomm from '../assets/Editorial_cobrand_qualcomm.jpg';
+import cobrandQualcommFull from '../assets/IDG_qc_page_full.jpg';
+import cobrandWd from '../assets/Editorial_cobrand_wd.jpg';
+import cobrandWdFull from '../assets/IDG_wd_hub_full.jpg';
 import amrevSquare from '../assets/Social_amrev250_square.jpg';
 import amrevFrame1 from '../assets/Social_amrev250_frame_1.jpg';
 import amrevFrame2 from '../assets/Social_amrev250_frame_2.jpg';
@@ -57,7 +63,7 @@ export const GALLERY_PAGES: Record<'editorial' | 'posters' | 'ephemera' | 'campa
     id: 'editorial',
     title: 'Editorial',
     intro:
-      'Magazine and publication design — covers, spreads and the systems behind them. Scroll sideways through the work.',
+      'Design for publishers, in print and online: books, and the sites and campaign pages of editorial brands like CIO.com and PCWorld. Scroll sideways through the work.',
     pieces: [
       {
         src: shootingEdgeCover,
@@ -113,6 +119,22 @@ export const GALLERY_PAGES: Record<'editorial' | 'posters' | 'ephemera' | 'campa
         alt: 'Design for a CIO.com article page: headline, byline and a long column of body text with images, beside a rail of related stories.',
         aspect: PORTRAIT,
         caption: 'Article page for CIO.com.',
+      },
+      {
+        src: cobrandQualcomm,
+        fullSrc: cobrandQualcommFull,
+        label: 'PCWorld × Qualcomm',
+        alt: 'The Power of the Processor, presented by Qualcomm Snapdragon, on PCWorld: a lead video, articles on mobile, and a rail of the sponsor’s red modules.',
+        aspect: PORTRAIT,
+        caption: 'A cobrand: PCWorld’s landing page for Qualcomm Snapdragon, the sponsor’s red within PCWorld’s design.',
+      },
+      {
+        src: cobrandWd,
+        fullSrc: cobrandWdFull,
+        label: 'PCWorld × WD',
+        alt: 'It’s time for a cloud of your own, presented by WD, on PCWorld: the My Cloud drive, storage articles, a social feed and a blue sweepstakes entry form.',
+        aspect: PORTRAIT,
+        caption: 'A cobrand on the same template: PCWorld’s landing page for WD, with a sweepstakes.',
       },
     ],
   },
