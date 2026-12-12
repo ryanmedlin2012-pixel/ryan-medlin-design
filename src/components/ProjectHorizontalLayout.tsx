@@ -14,7 +14,8 @@ import type { ReadingAnchor } from '../hooks/readingAnchor';
 
 export interface PanelData {
   sectionLabel: string;
-  heading: string;
+  /** Text, or text with a deliberate line break (<br />). */
+  heading: ReactNode;
   content: ReactNode;
   imageSlot: ImageSlot;
   /**

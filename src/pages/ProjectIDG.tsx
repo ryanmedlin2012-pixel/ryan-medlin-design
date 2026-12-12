@@ -50,7 +50,7 @@ const campaign: StripImage[] = [
     label: 'Campaign hub',
     aspect: WD_TOP,
     alt: 'A PCWorld page presented by WD: the headline It’s time for a cloud of your own, a WD My Cloud drive, storage articles, a social feed and a blue sweepstakes entry form',
-    caption: 'The campaign hub: headline, sponsor, articles, social feed and sweepstakes. Tap to see the whole page.',
+    caption: 'The campaign hub: headline, sponsor, articles, social feed and sweepstakes.',
   },
 ];
 
