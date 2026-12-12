@@ -9,8 +9,10 @@ import { HOLD_MS } from './ImageStrip';
 // It sits inside a strip that itself drags sideways, so it keeps its own
 // gestures to itself: a press on it never reaches the strip (mouse), and on
 // touch screens it only claims sideways swipes (touch-action: pan-y), so the
-// page still scrolls vertically over it. The strip still scrolls from
-// anywhere else, and by wheel and trackpad, which the carousel leaves alone.
+// page still scrolls vertically over it. A sideways trackpad swipe over it
+// moves through its frames, one per swipe, and only at the first or last
+// frame goes on to move the strip. The strip still scrolls from anywhere
+// else, and by an ordinary (vertical) wheel, which the carousel leaves alone.
 
 export interface Frame {
   src: string;
@@ -124,12 +126,43 @@ export const FrameCarousel = ({ frames, label, onOpen }: Props) => {
       }
     };
 
+    // iPhone Safari doesn't reliably honour touch-action: pan-y inside a
+    // strip that itself scrolls sideways: it takes the swipe for the strip,
+    // cancels ours part-way, and the strip snaps back — so nothing moves. So
+    // a touch that turns out mostly sideways is claimed here outright: its
+    // touchmove is cancelled, which stops the browser scrolling anything,
+    // while a mostly vertical one is left to scroll the page.
+    let touchStart: { x: number; y: number } | null = null;
+    let touchSideways: boolean | null = null;
+    const touchstart = (e: TouchEvent) => {
+      if (e.touches.length !== 1) {
+        touchStart = null;
+        return;
+      }
+      touchStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      touchSideways = null;
+    };
+    const touchmove = (e: TouchEvent) => {
+      if (!touchStart || e.touches.length !== 1) return;
+      if (touchSideways === null) {
+        const dx = Math.abs(e.touches[0].clientX - touchStart.x);
+        const dy = Math.abs(e.touches[0].clientY - touchStart.y);
+        if (dx < 3 && dy < 3) return;
+        touchSideways = dx > dy;
+      }
+      if (touchSideways && e.cancelable) e.preventDefault();
+    };
+
+    el.addEventListener('touchstart', touchstart, { passive: true });
+    el.addEventListener('touchmove', touchmove, { passive: false });
     el.addEventListener('pointerdown', down);
     el.addEventListener('pointermove', move);
     el.addEventListener('pointerup', up);
     el.addEventListener('pointercancel', up);
     el.addEventListener('click', click, true);
     return () => {
+      el.removeEventListener('touchstart', touchstart);
+      el.removeEventListener('touchmove', touchmove);
       el.removeEventListener('pointerdown', down);
       el.removeEventListener('pointermove', move);
       el.removeEventListener('pointerup', up);
@@ -137,6 +170,42 @@ export const FrameCarousel = ({ frames, label, onOpen }: Props) => {
       el.removeEventListener('click', click, true);
       clearTimeout(holdTimer);
     };
+  }, [last]);
+
+  // Sideways trackpad swipes: one frame per swipe. A swipe sends a burst of
+  // wheel events; once one has moved a frame, the rest of its burst is kept
+  // (not passed to the strip) and absorbed, so a swipe can't run past the
+  // end into the strip. Short of an end, nothing reaches the strip.
+  useEffect(() => {
+    const el = viewportRef.current;
+    if (!el) return;
+    let quietUntil = 0;
+    let travel = 0;
+    const wheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      const now = performance.now();
+      if (now < quietUntil) {
+        quietUntil = now + 180;
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
+      const direction = e.deltaX > 0 ? 1 : -1;
+      const i = indexRef.current;
+      if ((direction > 0 && i >= last) || (direction < 0 && i <= 0)) {
+        travel = 0;
+        return; // at an end: the strip's to scroll
+      }
+      e.preventDefault();
+      e.stopPropagation();
+      travel += e.deltaX;
+      if (Math.abs(travel) < 12) return;
+      travel = 0;
+      quietUntil = now + 180;
+      setIndex(Math.max(0, Math.min(last, i + direction)));
+    };
+    el.addEventListener('wheel', wheel, { passive: false });
+    return () => el.removeEventListener('wheel', wheel);
   }, [last]);
 
   const animate = !dragging && !reducedMotion();
