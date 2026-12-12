@@ -60,11 +60,16 @@ export const FrameCarousel = ({ frames, label, onOpen }: Props) => {
     // the strip: letting go then doesn't open the frame.
     let holdTimer: ReturnType<typeof setTimeout> | undefined;
 
+    // Mouse and pen are followed by pointer events; touch by touch events
+    // (below), which iPhone Safari keeps delivering for the whole swipe.
     const down = (e: PointerEvent) => {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       // Ours, not the strip's.
       e.stopPropagation();
+      if (e.pointerType === 'touch') return;
       start = { x: e.clientX, y: e.clientY, t: e.timeStamp, id: e.pointerId };
+      lastX = e.clientX;
+      lastT = 0;
       moved = false;
       claimed = false;
       clearTimeout(holdTimer);
@@ -79,8 +84,12 @@ export const FrameCarousel = ({ frames, label, onOpen }: Props) => {
         }, HOLD_MS);
       }
     };
+    let lastX = 0;
+    let lastT = 0;
     const move = (e: PointerEvent) => {
       if (!start || e.pointerId !== start.id) return;
+      lastX = e.clientX;
+      lastT = e.timeStamp;
       const dx = e.clientX - start.x;
       const dy = e.clientY - start.y;
       if (!claimed) {
@@ -108,8 +117,12 @@ export const FrameCarousel = ({ frames, label, onOpen }: Props) => {
       e.stopPropagation();
       try { if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId); } catch { /* ignore */ }
       if (claimed) {
-        const dx = e.clientX - start.x;
-        const speed = Math.abs(dx) / Math.max(1, e.timeStamp - start.t);
+        // Judged by where the pointer was last seen (a pointercancel's own
+        // position can't be trusted).
+        const x = e.type === 'pointercancel' ? lastX : e.clientX;
+        const t = e.type === 'pointercancel' ? lastT : e.timeStamp;
+        const dx = (lastT ? x : start.x) - start.x;
+        const speed = Math.abs(dx) / Math.max(1, t - start.t);
         const width = el.clientWidth || 1;
         if (Math.abs(dx) > width * SHARE || speed > FLICK) setIndex((i) => Math.max(0, Math.min(last, i + (dx < 0 ? 1 : -1))));
       }
@@ -126,35 +139,68 @@ export const FrameCarousel = ({ frames, label, onOpen }: Props) => {
       }
     };
 
-    // iPhone Safari doesn't reliably honour touch-action: pan-y inside a
-    // strip that itself scrolls sideways: it takes the swipe for the strip,
-    // cancels ours part-way, and the strip snaps back — so nothing moves. So
-    // a touch that turns out mostly sideways is claimed here outright: its
-    // touchmove is cancelled, which stops the browser scrolling anything,
-    // while a mostly vertical one is left to scroll the page.
-    let touchStart: { x: number; y: number } | null = null;
+    // Touch: followed by touch events rather than pointer events. iPhone
+    // Safari doesn't reliably honour touch-action: pan-y inside a strip that
+    // itself scrolls sideways; it would take the swipe for the strip, then
+    // end ours with a pointercancel whose position can read as the screen's
+    // left edge, so a swipe back looked like a swipe on (nothing moved). Here
+    // a touch that turns out mostly sideways is claimed outright (its
+    // touchmove cancelled, so the browser scrolls nothing), followed to its
+    // end, and judged by the last place the finger was seen. A mostly
+    // vertical one is left alone to scroll the page.
+    let touch: { x: number; y: number; t: number; dx: number; lastT: number } | null = null;
     let touchSideways: boolean | null = null;
     const touchstart = (e: TouchEvent) => {
+      moved = false;
       if (e.touches.length !== 1) {
-        touchStart = null;
+        touch = null;
         return;
       }
-      touchStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      const t = e.touches[0];
+      touch = { x: t.clientX, y: t.clientY, t: e.timeStamp, dx: 0, lastT: e.timeStamp };
       touchSideways = null;
     };
     const touchmove = (e: TouchEvent) => {
-      if (!touchStart || e.touches.length !== 1) return;
+      if (!touch || e.touches.length !== 1) return;
+      const dx = e.touches[0].clientX - touch.x;
+      const dy = e.touches[0].clientY - touch.y;
       if (touchSideways === null) {
-        const dx = Math.abs(e.touches[0].clientX - touchStart.x);
-        const dy = Math.abs(e.touches[0].clientY - touchStart.y);
-        if (dx < 3 && dy < 3) return;
-        touchSideways = dx > dy;
+        if (Math.abs(dx) < 3 && Math.abs(dy) < 3) return;
+        touchSideways = Math.abs(dx) > Math.abs(dy);
+        if (!touchSideways) {
+          touch = null; // the page's to scroll
+          return;
+        }
+        moved = true;
+        setDragging(true);
       }
-      if (touchSideways && e.cancelable) e.preventDefault();
+      if (e.cancelable) e.preventDefault();
+      touch.dx = dx;
+      touch.lastT = e.timeStamp;
+      const i = indexRef.current;
+      const atEdge = (i === 0 && dx > 0) || (i === last && dx < 0);
+      setOffset(atEdge ? dx * 0.3 : dx);
+    };
+    const touchend = () => {
+      if (!touch) return;
+      if (touchSideways) {
+        const { dx } = touch;
+        const speed = Math.abs(dx) / Math.max(1, touch.lastT - touch.t);
+        const width = el.clientWidth || 1;
+        if (Math.abs(dx) > width * SHARE || speed > FLICK) {
+          setIndex((i) => Math.max(0, Math.min(last, i + (dx < 0 ? 1 : -1))));
+        }
+        setOffset(0);
+        setDragging(false);
+      }
+      touch = null;
+      touchSideways = null;
     };
 
     el.addEventListener('touchstart', touchstart, { passive: true });
     el.addEventListener('touchmove', touchmove, { passive: false });
+    el.addEventListener('touchend', touchend);
+    el.addEventListener('touchcancel', touchend);
     el.addEventListener('pointerdown', down);
     el.addEventListener('pointermove', move);
     el.addEventListener('pointerup', up);
@@ -163,6 +209,8 @@ export const FrameCarousel = ({ frames, label, onOpen }: Props) => {
     return () => {
       el.removeEventListener('touchstart', touchstart);
       el.removeEventListener('touchmove', touchmove);
+      el.removeEventListener('touchend', touchend);
+      el.removeEventListener('touchcancel', touchend);
       el.removeEventListener('pointerdown', down);
       el.removeEventListener('pointermove', move);
       el.removeEventListener('pointerup', up);
