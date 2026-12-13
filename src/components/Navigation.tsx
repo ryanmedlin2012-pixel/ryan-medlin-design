@@ -28,7 +28,7 @@ const allProjects = [
 ];
 
 // Listed in the menu after the featured five, though not on the home page.
-const ALSO_LISTED_PATHS = ['/project/centrify-identity'];
+const ALSO_LISTED_PATHS = ['/project/xbox-support-site', '/project/centrify-identity'];
 const MENU_PATHS = [...FEATURED_PROJECT_PATHS, ...ALSO_LISTED_PATHS];
 
 const menuRank = (path: string) => {
@@ -46,7 +46,7 @@ const PROJECTS_SHOWN = MENU_PATHS.length;
 export const SHOW_IN_PROGRESS = import.meta.env.DEV;
 // Live at their own address but not yet listed in the menu (linked to
 // directly, e.g. from an application).
-const LIVE_UNLISTED_PATHS = ['/project/designing-with-ai', '/project/xbox-support-site'];
+const LIVE_UNLISTED_PATHS = ['/project/designing-with-ai'];
 export const IN_PROGRESS_PATHS = projects
   .slice(PROJECTS_SHOWN)
   .map((project) => project.path)
